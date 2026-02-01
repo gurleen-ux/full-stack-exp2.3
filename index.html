@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SVG Drawing Tool</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+        }
+
+        header {
+            text-align: center;
+            padding: 1rem;
+            background: #2c3e50;
+            color: white;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #ecf0f1;
+        }
+
+        .controls label {
+            font-weight: bold;
+        }
+
+        button {
+            padding: 0.5rem 1rem;
+            border: none;
+            cursor: pointer;
+            background: #3498db;
+            color: white;
+            border-radius: 4px;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        svg {
+            width: 90vw;
+            height: 70vh;
+            background: white;
+            border: 2px solid #333;
+            cursor: crosshair;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>SVG Drawing Tool</h2>
+    
+</header>
+
+<div class="controls">
+    <label for="colorPicker">Color:</label>
+    <input type="color" id="colorPicker" value="#000000">
+
+    <button onclick="undo()">Undo</button>
+    <button onclick="clearCanvas()">Clear</button>
+</div>
+
+<div class="canvas-container">
+    <svg id="svgCanvas"></svg>
+</div>
+
+<script>
+    const svg = document.getElementById("svgCanvas");
+    const colorPicker = document.getElementById("colorPicker");
+
+    let isDrawing = false;
+    let currentPath = null;
+    let paths = [];
+
+    svg.addEventListener("mousedown", startDrawing);
+    svg.addEventListener("mousemove", draw);
+    svg.addEventListener("mouseup", stopDrawing);
+    svg.addEventListener("mouseleave", stopDrawing);
+
+    function startDrawing(e) {
+        isDrawing = true;
+
+        currentPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        currentPath.setAttribute("fill", "none");
+        currentPath.setAttribute("stroke", colorPicker.value);
+        currentPath.setAttribute("stroke-width", "2");
+
+        const point = getMousePosition(e);
+        currentPath.setAttribute("d", `M ${point.x} ${point.y}`);
+
+        svg.appendChild(currentPath);
+        paths.push(currentPath);
+    }
+
+    function draw(e) {
+        if (!isDrawing) return;
+
+        const point = getMousePosition(e);
+        let d = currentPath.getAttribute("d");
+        currentPath.setAttribute("d", d + ` L ${point.x} ${point.y}`);
+    }
+
+    function stopDrawing() {
+        isDrawing = false;
+    }
+
+    function getMousePosition(e) {
+        const rect = svg.getBoundingClientRect();
+        return {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top
+        };
+    }
+
+    function undo() {
+        if (paths.length > 0) {
+            const lastPath = paths.pop();
+            svg.removeChild(lastPath);
+        }
+    }
+
+    function clearCanvas() {
+        svg.innerHTML = "";
+        paths = [];
+    }
+</script>
+
+</body>
+</html>
